@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>APRIL GOLD COUNTER</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="gold1.png">
+
+<style>
+
+*{
+box-sizing:border-box;
+}
+
+body{
+
+font-family:'Inter', sans-serif;
+color:white;
+text-align:center;
+margin:0;
+
+/* анимированный градиент */
+
+background:linear-gradient(
+120deg,
+#000000,
+#111111,
+#1a1a1a,
+#2b2b2b,
+#111111,
+#000000
+);
+
+background-size:400% 400%;
+animation:gradientMove 18s ease infinite;
+
+}
+
+/* движение градиента */
+
+@keyframes gradientMove{
+
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+
+}
+
+/* контейнер */
+
+.container{
+
+max-width:1100px;
+margin:auto;
+padding:40px;
+
+}
+
+/* заголовок */
+
+h1{
+
+letter-spacing:4px;
+font-weight:600;
+margin-bottom:40px;
+
+}
+
+/* кнопки */
+
+#buttons{
+
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:14px;
+
+}
+
+/* современная кнопка */
+
+button{
+
+background:rgba(255,255,255,0.05);
+
+border:1px solid rgba(255,255,255,0.25);
+
+color:white;
+
+padding:14px 22px;
+
+font-size:15px;
+
+border-radius:12px;
+
+cursor:pointer;
+
+backdrop-filter:blur(6px);
+
+transition:all 0.18s ease;
+
+}
+
+/* hover */
+
+button:hover{
+
+transform:scale(1.08);
+background:rgba(255,255,255,0.15);
+border-color:white;
+
+}
+
+/* undo кнопка */
+
+.undo{
+
+margin-top:30px;
+
+}
+
+/* таблица */
+
+table{
+
+margin:auto;
+margin-top:40px;
+
+border-collapse:collapse;
+
+min-width:300px;
+
+background:rgba(0,0,0,0.4);
+
+border-radius:10px;
+
+overflow:hidden;
+
+backdrop-filter:blur(6px);
+
+}
+
+th,td{
+
+padding:10px 18px;
+
+}
+
+th{
+
+background:rgba(255,255,255,0.1);
+
+}
+
+tr{
+
+border-bottom:1px solid rgba(255,255,255,0.1);
+
+}
+
+/* счетчик */
+
+#total{
+
+margin-top:40px;
+
+font-size:24px;
+
+letter-spacing:2px;
+
+opacity:0.9;
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>APRIL GOLD COUNTER</h1>
+
+<div id="buttons"></div>
+
+<button class="undo" onclick="undo()">UNDO LAST DROP</button>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>DROP</th>
+<th>COUNT</th>
+<th>%</th>
+
+</tr>
+
+</thead>
+
+<tbody id="stats"></tbody>
+
+</table>
+
+<div id="total">
+TOTAL GOLDS (0)
+</div>
+
+</div>
+
+<script>
+
+let drops = {
+"1k Crystals":0,
+"5k Crystals":0,
+"10k Crystals":0,
+"50k Crystals":0,
+"M-M-MONSTER KILL":0,
+"Godmode_ON":0,
+"Full Drugs":0,
+"1 Day of Premium":0,
+"2 Days of Premium":0,
+"3 Days of Premium":0,
+"1k Database Error":0
+};
+
+let history = [];
+
+if(localStorage.getItem("goldDrops")){
+drops = JSON.parse(localStorage.getItem("goldDrops"));
+}
+
+if(localStorage.getItem("goldHistory")){
+history = JSON.parse(localStorage.getItem("goldHistory"));
+}
+
+function save(){
+
+localStorage.setItem("goldDrops", JSON.stringify(drops));
+localStorage.setItem("goldHistory", JSON.stringify(history));
+
+}
+
+function total(){
+
+return Object.values(drops).reduce((a,b)=>a+b,0);
+
+}
+
+function addDrop(name){
+
+drops[name]++;
+
+history.push(name);
+
+save();
+
+render();
+
+}
+
+function undo(){
+
+if(history.length===0) return;
+
+let last = history.pop();
+
+drops[last]--;
+
+save();
+
+render();
+
+}
+
+function render(){
+
+let totalGolds = total();
+
+document.getElementById("total").innerText =
+"TOTAL GOLDS (" + totalGolds + ")";
+
+let sorted = Object.entries(drops).sort((a,b)=>b[1]-a[1]);
+
+let statsHTML="";
+
+sorted.forEach(([name,count])=>{
+
+let percent = totalGolds
+? ((count/totalGolds)*100).toFixed(1)
+: 0;
+
+statsHTML+=`
+
+<tr>
+
+<td>${name}</td>
+<td>${count}</td>
+<td>${percent}%</td>
+
+</tr>
+
+`;
+
+});
+
+document.getElementById("stats").innerHTML = statsHTML;
+
+let buttonsHTML="";
+
+Object.keys(drops).forEach(name=>{
+
+buttonsHTML+=`
+
+<button onclick="addDrop('${name}')">
+${name}
+</button>
+
+`;
+
+});
+
+document.getElementById("buttons").innerHTML = buttonsHTML;
+
+}
+
+render();
+
+</script>
+
+</body>
+</html>
